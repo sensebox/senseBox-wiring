@@ -1,0 +1,24 @@
+{
+  "format": "sensebox-component",
+  "version": 1,
+  "component": {
+    "id": "button",
+    "name": "Push Button",
+    "category": "other",
+    "width": 25,
+    "height": 25,
+    "color": "#36769e",
+    "illustration": "sensor",
+    "connectors": [
+      {
+        "id": "digital",
+        "label": "Digital",
+        "kind": "digital",
+        "x": 0,
+        "y": 0.5,
+        "direction": "left",
+        "standard": "JST"
+      }
+    ]
+  }
+}

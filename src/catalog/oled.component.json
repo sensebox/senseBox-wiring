@@ -1,0 +1,33 @@
+{
+  "format": "sensebox-component",
+  "version": 1,
+  "component": {
+    "id": "oled",
+    "name": "OLED Display 128×64",
+    "category": "displays",
+    "width": 50,
+    "height": 25,
+    "color": "#247bac",
+    "illustration": "display",
+    "connectors": [
+      {
+        "id": "i2c",
+        "label": "I²C / Qwiic · Left",
+        "kind": "i2c",
+        "x": 0,
+        "y": 0.5,
+        "direction": "left",
+        "standard": "Qwiic"
+      },
+      {
+        "id": "i2c-out",
+        "label": "I²C / Qwiic · Right",
+        "kind": "i2c",
+        "x": 1,
+        "y": 0.5,
+        "direction": "right",
+        "standard": "Qwiic"
+      }
+    ]
+  }
+}

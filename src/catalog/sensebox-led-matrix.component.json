@@ -1,0 +1,43 @@
+{
+  "format": "sensebox-component",
+  "version": 1,
+  "component": {
+    "id": "sensebox-led-matrix",
+    "name": "senseBox LED Matrix",
+    "category": "displays",
+    "width": 50,
+    "height": 25,
+    "color": "#438343",
+    "illustration": "display",
+    "image": "components/SenseBox_WS2812_Matrix_R25_2024-Jan-21_02-46-58PM-000_CustomizedView436439057.png",
+    "imageFrame": {
+      "width": 3600,
+      "height": 1504,
+      "x": 616,
+      "y": 219,
+      "cropWidth": 2218,
+      "cropHeight": 1233
+    },
+    "description": "Original WS2812 matrix rendering, 50 × 25 mm. Chain connectors shown schematically at the left and right edges.",
+    "connectors": [
+      {
+        "id": "digital",
+        "label": "Digital input · Left",
+        "kind": "digital",
+        "x": 0,
+        "y": 0.5,
+        "direction": "left",
+        "standard": "JST"
+      },
+      {
+        "id": "digital-out",
+        "label": "Digital output · Right",
+        "kind": "digital",
+        "x": 1,
+        "y": 0.5,
+        "direction": "right",
+        "standard": "JST"
+      }
+    ]
+  }
+}

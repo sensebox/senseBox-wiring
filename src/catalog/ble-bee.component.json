@@ -1,0 +1,34 @@
+{
+  "format": "sensebox-component",
+  "version": 1,
+  "component": {
+    "id": "ble-bee",
+    "name": "BLE-Bee (XBee module)",
+    "category": "other",
+    "width": 18,
+    "height": 18.77,
+    "color": "#28692b",
+    "illustration": "custom",
+    "image": "components/BLE-Bee.png",
+    "imageFrame": {
+      "width": 1080,
+      "height": 1080,
+      "x": 58,
+      "y": 18,
+      "cropWidth": 959,
+      "cropHeight": 1000
+    },
+    "description": "BLE-Bee sized to fit the MCU-S2 XBee headers. Connect to the dedicated XBee slot to mount directly; follows the MCU position and rotation.",
+    "connectors": [
+      {
+        "id": "xbee",
+        "label": "XBee mount",
+        "kind": "xbee",
+        "x": 0.5,
+        "y": 0.5,
+        "direction": "bottom",
+        "standard": "XBee header"
+      }
+    ]
+  }
+}

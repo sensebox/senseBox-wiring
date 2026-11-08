@@ -1,0 +1,106 @@
+{
+  "format": "sensebox-component",
+  "version": 1,
+  "component": {
+    "id": "sensebox-mcu-s2",
+    "name": "senseBox MCU-S2 (2.1)",
+    "category": "controllers",
+    "width": 73,
+    "height": 68,
+    "color": "#438343",
+    "illustration": "mcu",
+    "image": "components/SenseBox-MCU-2-1_top_transparent.png",
+    "imageFrame": {
+      "width": 4000,
+      "height": 4000,
+      "x": 120,
+      "y": 322,
+      "cropWidth": 3730,
+      "cropHeight": 3356
+    },
+    "description": "Original MCU 2.1 rendering. 73 × 68 mm board with ports aligned to the visible sockets.",
+    "connectors": [
+      {
+        "id": "xbee",
+        "label": "XBee expansion slot",
+        "kind": "xbee",
+        "x": 0.51,
+        "y": 0.176,
+        "direction": "top",
+        "standard": "XBee socket"
+      },
+      {
+        "id": "i2c1",
+        "label": "I²C 1 · X7",
+        "kind": "i2c",
+        "x": 0.08,
+        "y": 0.1,
+        "direction": "left",
+        "standard": "JST"
+      },
+      {
+        "id": "i2c2",
+        "label": "I²C 2 · X8",
+        "kind": "i2c",
+        "x": 0.94,
+        "y": 0.1,
+        "direction": "right",
+        "standard": "JST"
+      },
+      {
+        "id": "a",
+        "label": "GPIO A · IO2/IO3",
+        "kind": "gpio",
+        "x": 0.94,
+        "y": 0.43,
+        "direction": "right",
+        "standard": "JST"
+      },
+      {
+        "id": "d",
+        "label": "GPIO B · IO4/IO5",
+        "kind": "gpio",
+        "x": 0.85,
+        "y": 0.43,
+        "direction": "right",
+        "standard": "JST"
+      },
+      {
+        "id": "gpio-c",
+        "label": "GPIO C · IO6/IO7",
+        "kind": "gpio",
+        "x": 0.76,
+        "y": 0.43,
+        "direction": "right",
+        "standard": "JST"
+      },
+      {
+        "id": "uart",
+        "label": "UART · X4",
+        "kind": "uart",
+        "x": 0.94,
+        "y": 0.26,
+        "direction": "right",
+        "standard": "JST"
+      },
+      {
+        "id": "power",
+        "label": "Ext. 5V · X9",
+        "kind": "power",
+        "x": 0.08,
+        "y": 0.28,
+        "direction": "left",
+        "standard": "JST"
+      },
+      {
+        "id": "battery",
+        "label": "Battery",
+        "kind": "power",
+        "x": 0.12,
+        "y": 0.67,
+        "direction": "left",
+        "standard": "JST"
+      }
+    ]
+  }
+}

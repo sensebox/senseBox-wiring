@@ -1,0 +1,52 @@
+{
+  "format": "sensebox-component",
+  "version": 1,
+  "component": {
+    "id": "sensebox-mcu-s3",
+    "name": "senseBox MCU-S3",
+    "category": "controllers",
+    "width": 73,
+    "height": 68,
+    "color": "#2479b2",
+    "illustration": "mcu",
+    "description": "Illustrative layout. Check actual port placement.",
+    "connectors": [
+      {
+        "id": "i2c1",
+        "label": "I²C 1",
+        "kind": "i2c",
+        "x": 1,
+        "y": 0.22,
+        "direction": "right",
+        "standard": "JST"
+      },
+      {
+        "id": "i2c2",
+        "label": "I²C 2",
+        "kind": "i2c",
+        "x": 1,
+        "y": 0.43,
+        "direction": "right",
+        "standard": "JST"
+      },
+      {
+        "id": "a",
+        "label": "Analog",
+        "kind": "analog",
+        "x": 1,
+        "y": 0.65,
+        "direction": "right",
+        "standard": "JST"
+      },
+      {
+        "id": "d",
+        "label": "Digital",
+        "kind": "digital",
+        "x": 1,
+        "y": 0.84,
+        "direction": "right",
+        "standard": "JST"
+      }
+    ]
+  }
+}

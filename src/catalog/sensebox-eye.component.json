@@ -1,0 +1,86 @@
+{
+  "format": "sensebox-component",
+  "version": 1,
+  "component": {
+    "id": "sensebox-eye",
+    "name": "senseBox eye",
+    "category": "controllers",
+    "width": 30,
+    "height": 60,
+    "color": "#438343",
+    "illustration": "mcu",
+    "image": "components/eye_front.png",
+    "imageFrame": {
+      "width": 4000,
+      "height": 4000,
+      "x": 1135,
+      "y": 55,
+      "cropWidth": 1885,
+      "cropHeight": 3880
+    },
+    "back": {
+      "image": "components/eye_back.png",
+      "imageFrame": {
+        "width": 4000,
+        "height": 4000,
+        "x": 1130,
+        "y": 15,
+        "cropWidth": 1920,
+        "cropHeight": 3960
+      }
+    },
+    "connectors": [
+      {
+        "id": "gpio",
+        "label": "GPIO",
+        "kind": "gpio",
+        "x": 0.14,
+        "y": 0.975,
+        "direction": "bottom",
+        "side": "front",
+        "standard": "JST"
+      },
+      {
+        "id": "qwiic",
+        "label": "Qwiic",
+        "kind": "i2c",
+        "x": 0.465,
+        "y": 0.975,
+        "direction": "bottom",
+        "side": "front",
+        "standard": "Qwiic"
+      },
+      {
+        "id": "5v-out",
+        "label": "5V Out",
+        "kind": "power",
+        "x": 0.7,
+        "y": 0.98,
+        "direction": "bottom",
+        "side": "front",
+        "standard": "JST"
+      },
+      {
+        "id": "battery",
+        "label": "Battery",
+        "kind": "power",
+        "x": 0.2,
+        "y": 0.975,
+        "direction": "bottom",
+        "side": "back",
+        "standard": "JST"
+      },
+      {
+        "id": "usb",
+        "label": "USB charging / programming",
+        "kind": "generic",
+        "x": 0.53,
+        "y": 0.96,
+        "direction": "bottom",
+        "side": "back",
+        "standard": "USB-C"
+      }
+    ],
+    "description": "senseBox eye, 30 \u00d7 60 mm. Front and back renderings with connector positions aligned to the visible sockets."
+  }
+}

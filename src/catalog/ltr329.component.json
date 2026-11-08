@@ -1,0 +1,33 @@
+{
+  "format": "sensebox-component",
+  "version": 1,
+  "component": {
+    "id": "ltr329",
+    "name": "LTR329 Light",
+    "category": "sensors",
+    "width": 25,
+    "height": 25,
+    "color": "#2681ae",
+    "illustration": "sensor",
+    "connectors": [
+      {
+        "id": "i2c",
+        "label": "I²C / Qwiic · Left",
+        "kind": "i2c",
+        "x": 0,
+        "y": 0.5,
+        "direction": "left",
+        "standard": "Qwiic"
+      },
+      {
+        "id": "i2c-out",
+        "label": "I²C / Qwiic · Right",
+        "kind": "i2c",
+        "x": 1,
+        "y": 0.5,
+        "direction": "right",
+        "standard": "Qwiic"
+      }
+    ]
+  }
+}

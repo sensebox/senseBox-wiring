@@ -1,0 +1,43 @@
+{
+  "format": "sensebox-component",
+  "version": 1,
+  "component": {
+    "id": "vl53l8cx",
+    "name": "VL53L8CX ToF Sensor",
+    "category": "sensors",
+    "width": 25,
+    "height": 25,
+    "color": "#438343",
+    "illustration": "sensor",
+    "image": "components/ToF-LensCover_top.png",
+    "imageFrame": {
+      "width": 4000,
+      "height": 4000,
+      "x": 609,
+      "y": 610,
+      "cropWidth": 2782,
+      "cropHeight": 2781
+    },
+    "description": "Original 8×8 multizone ToF rendering with lens cover, 25 × 25 mm. Chainable I²C / Qwiic connectors shown schematically at the left and right edges.",
+    "connectors": [
+      {
+        "id": "i2c",
+        "label": "I²C / Qwiic · Left",
+        "kind": "i2c",
+        "x": 0,
+        "y": 0.5,
+        "direction": "left",
+        "standard": "Qwiic"
+      },
+      {
+        "id": "i2c-out",
+        "label": "I²C / Qwiic · Right",
+        "kind": "i2c",
+        "x": 1,
+        "y": 0.5,
+        "direction": "right",
+        "standard": "Qwiic"
+      }
+    ]
+  }
+}
