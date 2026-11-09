@@ -6,7 +6,7 @@ import { downloadComponent, importComponentFile } from './componentFile'
 import { ComponentEditor } from './ComponentEditor'
 import { useCallback, useId, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent, PointerEvent as ReactPointerEvent, WheelEvent as ReactWheelEvent } from 'react'
-import { Type, ArrowUpRight, Magnet, ArrowDownToLine, ChevronDown, CircleHelp, Code2, Download, FileJson, Grid3X3, ImagePlus, Layers3, Menu, MousePointer2, Plus, RotateCw, Search, Trash2, Undo2, Redo2, Upload, Waypoints, X, ZoomIn, ZoomOut, PlugZap, Pencil, Move } from 'lucide-react'
+import { Type, ArrowUpRight, Magnet, ArrowDownToLine, ChevronDown, CircleHelp, Code2, Download, FileJson, Grid3X3, ImagePlus, Layers3, Menu, MousePointer2, Plus, RotateCw, Search, Trash2, Undo2, Redo2, Upload, Waypoints, X, ZoomIn, ZoomOut, LocateFixed, PlugZap, Pencil, Move } from 'lucide-react'
 import { AnnotationShape } from './annotations'
 import { gridSize, moveAnnotation, snapValue, validAnnotations } from './annotationModel'
 import type { Annotation } from './annotationModel'
@@ -143,9 +143,8 @@ function App(){
     return {...v,w,h}
    })
  },[])
- // A selection changes the grid width. Update the SVG in the same layout
- // commit, before paint, rather than waiting for the resize observer.
- useLayoutEffect(()=>{resizeCanvas()},[Boolean(selection),resizeCanvas])
+ // Establish the canvas aspect ratio before the first paint.
+ useLayoutEffect(()=>{resizeCanvas()},[resizeCanvas])
  useLayoutEffect(()=>{
   const svg=stage.current
   if(!svg)return
@@ -203,13 +202,17 @@ function App(){
  },[])
  const undo=useCallback(()=>{if(!history.length)return;setFuture(f=>[diagramRef.current,...f]);setDiagram(history[history.length-1]);setHistory(h=>h.slice(0,-1));setPending(null)},[history])
  const redo=useCallback(()=>{if(!future.length)return;setHistory(h=>[...h,diagramRef.current]);setDiagram(future[0]);setFuture(f=>f.slice(1));setPending(null)},[future])
+ const deleteComponent=useCallback((id:string)=>{
+  commit(d=>({...d,components:mountedComponents(d,defsMap).filter(p=>p.id!==id),cables:d.cables.filter(c=>c.from.componentId!==id&&c.to.componentId!==id)}))
+  setSelection(null);setPending(null)
+ },[commit,defsMap])
  const deleteSelected=useCallback(()=>{
   if(!selection)return
-  if(selection.kind==='component')commit(d=>({...d,components:mountedComponents(d,defsMap).filter(p=>p.id!==selection.id),cables:d.cables.filter(c=>c.from.componentId!==selection.id&&c.to.componentId!==selection.id)}))
+  if(selection.kind==='component'){deleteComponent(selection.id);return}
   else if(selection.kind==='annotation')commit(d=>({...d,annotations:(d.annotations??[]).filter(a=>a.id!==selection.id)}))
   else commit(d=>({...d,cables:d.cables.filter(c=>c.id!==selection.id)}))
   setSelection(null);setPending(null)
- },[selection,commit,defsMap])
+ },[selection,commit,deleteComponent])
  useEffect(()=>{
   function key(e:KeyboardEvent){if(componentEditor||showDrawings)return;const tag=(e.target as HTMLElement).tagName;if(['INPUT','TEXTAREA','SELECT'].includes(tag))return
    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)redo();else undo()}
@@ -243,6 +246,21 @@ function App(){
  }
  const modifyAnnotation=(update:(a:Annotation)=>Annotation)=>{if(!selectedAnnotation)return;commit(d=>({...d,annotations:(d.annotations??[]).map(a=>a.id===selectedAnnotation.id?update(a):a)}))}
  const wheel=(e:ReactWheelEvent<SVGSVGElement>)=>{e.preventDefault();const p=worldPoint(e),v=viewRef.current;const factor=Math.exp(Math.sign(e.deltaY)*.12),nw=Math.min(4000,Math.max(250,v.w*factor)),nh=nw*stage.current!.clientHeight/stage.current!.clientWidth;const sx=(p.x-v.x)/v.w,sy=(p.y-v.y)/v.h;setView({x:p.x-sx*nw,y:p.y-sy*nh,w:nw,h:nh})}
+ const centerView=()=>{
+  const svg=stage.current,root=svg?.getCTM()
+  if(!svg||!root)return
+  const points:DOMPoint[]=[]
+  svg.querySelectorAll<SVGGElement>('.placed, .cable, .canvas-annotation').forEach(element=>{
+   const matrix=element.getCTM()
+   if(!matrix)return
+   const transform=root.inverse().multiply(matrix),box=element.getBBox()
+   for(const [x,y] of [[box.x,box.y],[box.x+box.width,box.y],[box.x,box.y+box.height],[box.x+box.width,box.y+box.height]])points.push(new DOMPoint(x,y).matrixTransform(transform))
+  })
+  if(!points.length){resetView();return}
+  const xs=points.map(p=>p.x),ys=points.map(p=>p.y)
+  const x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2
+  setView(v=>({...v,x:x-v.w/2,y:y-v.h/2}))
+ }
  const zoom=(factor:number)=>setView(v=>{const w=Math.min(4000,Math.max(250,v.w*factor)),h=v.h*w/v.w;return{x:v.x+(v.w-w)/2,y:v.y+(v.h-h)/2,w,h}})
  const add=(defId:string,at?:{x:number;y:number})=>{const p={id:uid(),defId,x:at?.x??view.x+view.w*.5+(Math.random()-.5)*75,y:at?.y??view.y+view.h*.5+(Math.random()-.5)*75,rotation:0};p.x=snapValue(p.x,snapToGrid);p.y=snapValue(p.y,snapToGrid);commit(d=>{const host=defId==='ble-bee'?d.components.filter(h=>h.defId==='sensebox-mcu-s2'&&!portOccupied(d.cables,{componentId:h.id,connectorId:'xbee'})).sort((a,b)=>Number(b.id===selectedComponent?.id)-Number(a.id===selectedComponent?.id))[0]:undefined;return {...d,components:[...d.components,p],cables:host?[...d.cables,{id:uid(),from:{componentId:host.id,connectorId:'xbee'},to:{componentId:p.id,connectorId:'xbee'}}]:d.cables}});setSelection({kind:'component',id:p.id});setMobileLibrary(false)}
  const drop=(e:DragEvent<SVGSVGElement>)=>{e.preventDefault();const id=e.dataTransfer.getData('application/sensebox-component')||e.dataTransfer.getData('text/plain');if(defsMap.has(id))add(id,worldPoint(e))}
@@ -315,7 +333,7 @@ function App(){
    <div className="top-actions"><button className="icon-button mobile-menu" title="Show component library" onClick={()=>setMobileLibrary(x=>!x)}><Menu size={19}/></button><button className="icon-button" title="Undo" disabled={!history.length} onClick={undo}><Undo2 size={18}/></button><button className="icon-button" title="Redo" disabled={!future.length} onClick={redo}><Redo2 size={18}/></button><div className="topbar-divider"/><button className="quiet-button" onClick={()=>loadInput.current?.click()}><Upload size={16}/> <span>Open</span></button><input type="file" ref={loadInput} hidden accept="application/json,.json" onChange={importDiagram}/>
    <details className="export-menu"><summary className="primary-button"><Download size={17}/> Export <ChevronDown size={15}/></summary><div className="export-dropdown"><button onClick={exportPng}><ImagePlus size={16}/> PNG image</button><button onClick={exportSvg}><Code2 size={16}/> SVG vector</button><button onClick={exportDiagram}><FileJson size={16}/> Editable project JSON</button></div></details></div>
   </header>
-  <div className={`workarea ${selection?'has-selection':''}`}>
+  <div className="workarea">
    <aside className={`library-panel ${mobileLibrary?'mobile-open':''}`}><div className="sidebar-heading"><div><h2>Components</h2></div><button className="icon-button mobile-menu" title="Close library" aria-label="Close library" onClick={()=>setMobileLibrary(false)}><X size={18}/></button></div>
     <div className="tab-switch"><button className="active"><Layers3 size={15}/> Library</button><button onClick={()=>setComponentEditor('new')}><Plus size={15}/> Add your own</button></div>
     <div className="component-import"><button className="quiet-button wide" onClick={()=>componentInput.current?.click()}><Upload size={15}/> Import component</button><input ref={componentInput} type="file" accept=".zip,.json,application/zip,application/json" hidden onChange={importComponent}/></div>
@@ -352,12 +370,12 @@ function App(){
      {pending&&<div className="connection-toast"><Waypoints size={17}/><span>Click a compatible connector to connect</span><button onClick={()=>setPending(null)}><X size={15}/></button></div>}
      <div className="canvas-controls">
      <details className="canvas-legend"><summary>Color legend</summary><div className="legend-content"><strong>Port types</strong><div className="legend-grid">{kinds.map(k=><span key={k.value}><i style={{background:k.color}}/>{k.label}</span>)}</div><strong>Default Qwiic wires</strong><div className="legend-wires">{wireColors.map((color,i)=><span key={color}><i style={{background:color}}/>{['Black','Red','Green','Yellow'][i]}</span>)}</div><label><input type="checkbox" checked={showPorts} onChange={e=>setShowPorts(e.target.checked)}/> Show port colors on boards</label></div></details>
-     <div className="zoom-tools"><button title="Zoom out" onClick={()=>zoom(1.2)}><ZoomOut size={18}/></button><span>{Math.round(1200/view.w*100)}%</span><button title="Zoom in" onClick={()=>zoom(1/1.2)}><ZoomIn size={18}/></button><div className="zoom-separator"/><button title="Reset view" onClick={resetView}><Move size={17}/></button></div>
+     <div className="zoom-tools"><button title="Zoom out" onClick={()=>zoom(1.2)}><ZoomOut size={18}/></button><span>{Math.round(1200/view.w*100)}%</span><button title="Zoom in" onClick={()=>zoom(1/1.2)}><ZoomIn size={18}/></button><div className="zoom-separator"/><button title="Center view" aria-label="Center view" onClick={centerView}><LocateFixed size={18}/></button><button title="Reset view" onClick={resetView}><Move size={17}/></button></div>
      </div>
     </div>
     <div className="statusbar"><span><span className="statusbullet"/> Ready</span><span>Click ports to wire · Toggle Ports to show colors · Scroll to zoom</span><span>All dimensions in mm</span></div>
    </main>
-   {selection&&<aside className="inspector-panel"><div className="inspector-header"><div><h2>Properties</h2></div><button className="icon-button" aria-label="Close properties" onClick={()=>setSelection(null)}><X size={18}/></button></div>
+   <aside className="inspector-panel" aria-label="Drawing sidebar"><div className="inspector-header"><div><h2>{selection?'Properties':'Canvas overview'}</h2></div>{selection&&<button className="icon-button" title="Back to canvas overview" aria-label="Back to canvas overview" onClick={()=>setSelection(null)}><X size={18}/></button>}</div>
     {selectedAnnotation?<div className="inspector-body"><h3>{selectedAnnotation.kind==='text'?'Text':'Arrow'}</h3><p className="hint">{selectedAnnotation.kind==='text'?'Drag the text to position it.':'Drag the arrow to move it, or drag its end handles to point it.'}</p>
      {selectedAnnotation.kind==='text'?<><label className="field-label">Text<textarea autoFocus value={selectedAnnotation.text} rows={4} onChange={e=>modifyAnnotation(a=>a.kind==='text'?{...a,text:e.target.value}:a)}/></label><LabelSizeControl key={selectedAnnotation.id} size={selectedAnnotation.fontSize} onChange={fontSize=>modifyAnnotation(a=>a.kind==='text'?{...a,fontSize}:a)}/><label className="annotation-option"><input type="checkbox" checked={selectedAnnotation.background} onChange={e=>modifyAnnotation(a=>a.kind==='text'?{...a,background:e.target.checked}:a)}/> White text background</label></>:<label className="field-label">Line width<input type="range" min="1" max="10" value={selectedAnnotation.strokeWidth} onChange={e=>modifyAnnotation(a=>a.kind==='arrow'?{...a,strokeWidth:Number(e.target.value)}:a)}/></label>}
      <label className="field-label">Color<input type="color" value={selectedAnnotation.color} onChange={e=>modifyAnnotation(a=>({...a,color:e.target.value}))}/></label>
@@ -377,9 +395,14 @@ function App(){
      <button className="outline-button wide" onClick={()=>void exportComponent(selectedDef)}><Download size={15}/> Download component</button>
      {selectedDef.custom&&<button className="outline-button wide" onClick={()=>setComponentEditor(selectedDef)}><Pencil size={15}/> Edit component</button>}
      <div className="inspector-sep"/><button className="danger-button wide" onClick={deleteSelected}><Trash2 size={16}/> Remove from canvas</button>
-    </div>:selectedCable?<div className="inspector-body"><div className="cable-preview"><Waypoints size={30}/></div><span className="type-tag">CABLE</span><h3>Wiring connection</h3><p className="hint">Choose the wires below. Cable paths follow components when moved or rotated. Use the opposite port of a module to continue a chain.</p><div className="inspector-sep"/>{[selectedCable.from,selectedCable.to].map((end,i)=>{const p=placedMap.get(end.componentId),d=p?defsMap.get(p.defId):undefined;return <div className="endpoint-row" key={i}><span>{i?'To':'From'}</span><strong>{d?.name??'Unknown'}</strong><small>{d?.connectors.find(c=>c.id===end.connectorId)?.label??end.connectorId}</small></div>})}<div className="inspector-sep"/><CableEditor wires={selectedCable.wires} power={[selectedCable.from,selectedCable.to].some(end=>pointOf(end)?.connector.kind==='power')} onChange={wires=>commit(d=>({...d,cables:d.cables.map(c=>c.id===selectedCable.id?{...c,wires}:c)}))}/><div className="inspector-sep"/><button className="quiet-button wide" onClick={()=>commit(d=>({...d,cables:d.cables.map(c=>c.id===selectedCable.id?{...c,straight:!c.straight}:c)}))}>{selectedCable.straight?'Make curved':'Make straight'}</button><div className="inspector-sep"/><button className="danger-button wide" onClick={deleteSelected}><Trash2 size={16}/> Delete cable</button></div>:null}
+    </div>:selectedCable?<div className="inspector-body"><div className="cable-preview"><Waypoints size={30}/></div><span className="type-tag">CABLE</span><h3>Wiring connection</h3><p className="hint">Choose the wires below. Cable paths follow components when moved or rotated. Use the opposite port of a module to continue a chain.</p><div className="inspector-sep"/>{[selectedCable.from,selectedCable.to].map((end,i)=>{const p=placedMap.get(end.componentId),d=p?defsMap.get(p.defId):undefined;return <div className="endpoint-row" key={i}><span>{i?'To':'From'}</span><strong>{d?.name??'Unknown'}</strong><small>{d?.connectors.find(c=>c.id===end.connectorId)?.label??end.connectorId}</small></div>})}<div className="inspector-sep"/><CableEditor wires={selectedCable.wires} power={[selectedCable.from,selectedCable.to].some(end=>pointOf(end)?.connector.kind==='power')} onChange={wires=>commit(d=>({...d,cables:d.cables.map(c=>c.id===selectedCable.id?{...c,wires}:c)}))}/><div className="inspector-sep"/><button className="quiet-button wide" onClick={()=>commit(d=>({...d,cables:d.cables.map(c=>c.id===selectedCable.id?{...c,straight:!c.straight}:c)}))}>{selectedCable.straight?'Make curved':'Make straight'}</button><div className="inspector-sep"/><button className="danger-button wide" onClick={deleteSelected}><Trash2 size={16}/> Delete cable</button></div>:<div className="inspector-body">
+     <p className="hint">Select a component, cable or annotation to edit its properties.</p>
+     <dl className="overview-counts"><div><dt>Components</dt><dd>{diagram.components.length}</dd></div><div><dt>Cables</dt><dd>{diagram.cables.length}</dd></div><div><dt>Annotations</dt><dd>{diagram.annotations?.length??0}</dd></div></dl>
+     <div className="section-title">Components on canvas</div>
+     {diagram.components.length?<ul className="overview-components">{diagram.components.map(p=>{const def=defsMap.get(p.defId);return <li key={p.id}><button className="overview-component-select" onClick={()=>{setSelection({kind:'component',id:p.id});setPending(null)}}><span>{p.label??def?.name??p.defId}</span><small>{def?.name??'Unknown component'}</small></button><button className="overview-component-delete" title={`Delete ${p.label??def?.name??p.defId}`} aria-label={`Delete ${p.label??def?.name??p.defId}`} onClick={()=>deleteComponent(p.id)}><Trash2 size={16}/></button></li>})}</ul>:<p className="hint">Your canvas is empty. Add a component from the library to start a drawing.</p>}
+    </div>}
 
-   </aside>}
+   </aside>
   </div>
   {showDrawings&&<DrawingLibrary library={updateActiveDrawing(library,diagram)} onClose={()=>setShowDrawings(false)} onOpen={openDrawing} onCreate={title=>createDrawing(blankDiagram(title))} onRename={renameDrawing} onDelete={deleteDrawing} onDuplicate={id=>{const source=libraryRef.current.drawings.find(d=>d.id===id);if(source)createDrawing({...structuredClone(source.diagram),title:`${source.diagram.title} (copy)`})}}/>}
   {componentEditor&&<ComponentEditor initial={componentEditor==='new'?undefined:componentEditor} onClose={()=>setComponentEditor(null)} onSave={saveComponent}/>}

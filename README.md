@@ -66,7 +66,7 @@ MCU-S2 GPIO ports A, B and C accept both digital and analog connectors. They app
 
 The workspace uses the official senseBox logo, BrixSlab type and green (#62A044), cyan (#00B4E4), and yellow (#FFDD35) palette from the [senseBox Design Guide](https://sensebox.de/images/pressekit/senseBox_Design-Guide.pdf). The logo is stored locally in `public/brand/sensebox-logo.svg` from the [senseBox press kit](https://sensebox.de/de/pressekit).
 
-Properties appear when a component or cable is selected and can be closed to restore canvas space. Component information, position/dimensions and the color legend are collapsible. The library has search and a category selector; Export opens by click or keyboard. On narrow screens, properties appear as a closable overlay and the component library opens from the menu button.
+The sidebar stays open: select a component, cable or annotation to edit its properties, or clear the selection to see canvas totals and a clickable list of components. Selecting items does not resize the canvas. Component information, position/dimensions and the color legend are collapsible. The library has search and a category selector; Export opens by click or keyboard. On narrow screens, the persistent sidebar sits below the canvas and the component library opens from the menu button.
 
 ## Canvas annotations and alignment
 
@@ -112,3 +112,5 @@ Select a two-sided board on the canvas and choose **Board view → Front / Back*
 Two-sided component ZIPs include the front image, a separate `<id>-back` image, and one JSON definition. The optional `back` object contains its own `image`, `imageFrame`, and `imageOutline`; connectors use `side: "front"` or `side: "back"` (omitting `side` means front). Keep connector IDs unique across both faces.
 
 The supplied **senseBox eye** is included at 30 × 60 mm, using `eye_front.png` and `eye_back.png`. Front: GPIO, Qwiic, 5V output. Back: battery and USB charging/programming.
+
+Use **Center view** beside the zoom controls to center the drawing, including cables and annotations, at the current zoom level. On an empty canvas it restores the default view.
