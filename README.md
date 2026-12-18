@@ -33,8 +33,8 @@ src/
     model.ts            Types, connector kinds, categories, geometry
     catalog.ts          Loads src/catalog/*.component.json at build time
     componentFile.ts    Component file format: validation, ZIP download, import
-    connections.ts      Cable rules: one cable per port, no loops
-    mounting.ts         XBee modules mounted in a controller's slot
+    connections.ts      Cable rules: one cable per port, no I²C loops
+    mounting.ts         Plugs: components attached directly to a socket (BLE-Bee, USB-C cable)
     wiring.ts           Wire colors and cable paths
     annotations.ts      Text and arrow annotations, grid snapping
     drawingLibrary.ts   "My drawings": several diagrams saved in the browser
@@ -119,24 +119,26 @@ Create `src/catalog/my-sensor.component.json`:
 | `imageFrame`                 | Crop of the image in source pixels: full `width`/`height`, crop position `x`/`y`, crop size                                        |
 | `imageOutline`               | Optional freeform outline (source pixels) to clip the image                                                                        |
 | `back`                       | Optional back face: its own `image`, `imageFrame`, `imageOutline`                                                                  |
+| `layer`                      | Optional. `"below"` draws the component behind all others, e.g. a cable whose plug goes under a board                              |
 | connector `id`               | Stable, unique within the component. Saved cables refer to it.                                                                     |
-| connector `kind`             | `i2c`, `digital`, `analog`, `gpio` (digital or analog), `uart`, `xbee`, `power`, `generic`                                         |
+| connector `kind`             | `i2c`, `digital`, `analog`, `gpio` (digital or analog), `uart`, `usb`, `xbee`, `power`, `generic`                                  |
 | connector `x`, `y`           | Position as a fraction of the cropped board: `0,0` top-left, `1,1` bottom-right                                                    |
 | connector `direction`        | Where the cable leaves: `left`, `right`, `top`, `bottom`                                                                           |
 | connector `side`, `standard` | Optional: `front`/`back` face, and a physical connector name such as `JST`                                                         |
+| connector `mount`            | Optional `true`: a plug that attaches directly to a free socket of the same kind (no cable). `direction` points into the socket    |
 
 Then run `npm test`. The catalog tests check the format, that the file name matches the ID, that images exist and are named `<id>.png`, and that IDs are unique. The same checks run before every build.
 
-**XBee modules** (BLE-Bee, WiFi-Bee, LoRa-Bee …): give the module one connector with `"kind": "xbee"`. It then mounts into the XBee slot of any controller (category `controllers`) that also has an `xbee` connector. No code changes are needed.
+**Plugs** (USB-C cable, BLE-Bee …): give the component a connector with `"mount": true`. It then plugs directly into a free connector of the same `kind` on another component: it is placed so the plug sits on the socket, pointing into it, and moves and rotates with that board. No cable is drawn. Clicking the plug and then a socket chooses where it goes; adding it from the library plugs it into the first free socket (the selected board first). XBee modules (`"kind": "xbee"` on a non-controller) are plugs automatically. Add `"layer": "below"` if the plug should disappear under the board, like the USB-C cable.
 
 **New connector kinds or categories** are the one place where code changes: add them to `CONNECTOR_KINDS` or `CATEGORIES` in `src/core/model.ts`. Which kinds may connect is decided by `compatible()` in the same file.
 
 ## Features
 
 - Click or drag components from the library onto the canvas; pan, zoom, rotate, flip two-sided boards.
-- Click two compatible ports to draw a cable. Each port takes one cable, and loops between components are rejected. Port colors (toggle **Ports**) show the signal type; the **Color legend** explains them.
+- Click two compatible ports to draw a cable. Each port takes one cable. I²C cables must not form a loop (the bus is a daisy chain); other cables, such as power next to Qwiic, may run in parallel. Port colors (toggle **Ports**) show the signal type; the **Color legend** explains them.
 - Cables are drawn as individual wires (black/red/green/yellow; black/red for power). Select a cable to change wire count, colors, order, or make it straight.
-- XBee modules mount directly on the MCU slot and move with it.
+- Plugs (BLE-Bee, USB-C cable) attach directly to their socket and move with the board.
 - Text and arrow annotations, optional grid snapping.
 - Undo/redo, Delete/Backspace, Escape to cancel.
 - **My drawings**: several drawings saved in this browser; the last one reopens on reload.

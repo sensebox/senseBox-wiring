@@ -1,0 +1,44 @@
+{
+  "format": "sensebox-component",
+  "version": 1,
+  "component": {
+    "id": "temp-humidity-hdc1080-case",
+    "name": "Temp & Humidity (HDC1080)-Case",
+    "category": "sensors",
+    "width": 28,
+    "height": 29,
+    "image": "components/temp-humidity-hdc1080-case.png",
+    "imageFrame": {
+      "width": 1080,
+      "height": 1080,
+      "x": 24.641729156619476,
+      "y": 8.597317005384411,
+      "cropWidth": 1021.0291738154096,
+      "cropHeight": 1057.8405335596674
+    },
+    "color": "#438343",
+    "illustration": "custom",
+    "connectors": [
+      {
+        "id": "9ef6ff7f-8038-4741-b7b2-9aea703bf68b",
+        "label": "I2C (links)",
+        "kind": "i2c",
+        "side": "front",
+        "standard": "JST / Qwiic",
+        "x": 0,
+        "y": 0.52,
+        "direction": "left"
+      },
+      {
+        "id": "651a4f11-f01e-45d1-8cc9-4ec688e918f7",
+        "label": "I2C (rechts)",
+        "kind": "i2c",
+        "side": "front",
+        "standard": "JST / Qwiic",
+        "x": 1,
+        "y": 0.52,
+        "direction": "right"
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "format": "sensebox-component",
+  "version": 1,
+  "component": {
+    "id": "usb-c-cable",
+    "name": "USB-C Kabel",
+    "category": "other",
+    "width": 62,
+    "height": 11.5,
+    "image": "components/usb-c-cable.png",
+    "imageFrame": {
+      "width": 1192,
+      "height": 249,
+      "x": 0,
+      "y": 0,
+      "cropWidth": 1192,
+      "cropHeight": 249
+    },
+    "color": "#438343",
+    "illustration": "custom",
+    "layer": "below",
+    "connectors": [
+      {
+        "id": "0a538e20-f434-45c9-b1a2-1d111787bcbe",
+        "label": "USB-C plug",
+        "kind": "usb",
+        "side": "front",
+        "standard": "USB-C",
+        "x": 0.95,
+        "y": 0.5,
+        "direction": "right",
+        "mount": true
+      }
+    ]
+  }
+}

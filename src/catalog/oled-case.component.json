@@ -1,0 +1,44 @@
+{
+  "format": "sensebox-component",
+  "version": 1,
+  "component": {
+    "id": "oled-case",
+    "name": "OLED-Case",
+    "category": "displays",
+    "width": 48,
+    "height": 30,
+    "image": "components/oled-case.png",
+    "imageFrame": {
+      "width": 1080,
+      "height": 1080,
+      "x": 18.829418532665386,
+      "y": 210.09087022089307,
+      "cropWidth": 1046.2160896894025,
+      "cropHeight": 658.7284191297156
+    },
+    "color": "#438343",
+    "illustration": "custom",
+    "connectors": [
+      {
+        "id": "3de20816-c9e4-40c3-b87b-bf29bfc6d31b",
+        "label": "I2C (links)",
+        "kind": "i2c",
+        "side": "front",
+        "standard": "JST / Qwiic",
+        "x": 0,
+        "y": 0.5,
+        "direction": "left"
+      },
+      {
+        "id": "ee550899-e9c1-49aa-aea2-c043004a944c",
+        "label": "I2C (rechts)",
+        "kind": "i2c",
+        "side": "front",
+        "standard": "JST / Qwiic",
+        "x": 1,
+        "y": 0.5,
+        "direction": "right"
+      }
+    ]
+  }
+}

@@ -49,3 +49,26 @@ test('opposite-face connectors mirror horizontally and rotate with the board', (
     expect(connectorDirection(front, port)).toEqual(connectorDirection(back, { ...port, direction: 'right' }))
   }
 })
+
+test('USB connects to USB and generic ports only', () => {
+  expect(compatible(kind('usb'), kind('usb'))).toBe(true)
+  expect(compatible(kind('usb'), kind('generic'))).toBe(true)
+  for (const k of ['i2c', 'digital', 'analog', 'gpio', 'uart', 'power', 'xbee'] as const) {
+    expect(compatible(kind('usb'), kind(k))).toBe(false)
+    expect(compatible(kind(k), kind('usb'))).toBe(false)
+  }
+  expect(def('sensebox-eye').connectors.find((c) => c.id === 'usb')?.kind).toBe('usb')
+})
+
+test('both MCUs have a USB-C port', () => {
+  for (const id of ['sensebox-mcu-s2', 'sensebox-mcu-s3']) {
+    expect(def(id).connectors.find((c) => c.id === 'usb')?.kind).toBe('usb')
+  }
+})
+
+test('the USB-C cable plugs into the MCU-S2 USB port', () => {
+  const plug = def('usb-c-cable').connectors[0]
+  const socket = def('sensebox-mcu-s2').connectors.find((c) => c.id === 'usb')!
+  expect(compatible(plug, socket)).toBe(true)
+  expect(def('usb-c-cable').layer).toBe('below')
+})

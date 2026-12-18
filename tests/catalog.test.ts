@@ -49,9 +49,15 @@ describe('shared catalog', () => {
 
   test('the app loads the same catalog, with image paths under the base URL', () => {
     expect(builtinComponents.map((d) => d.id).sort()).toEqual(catalog.map((d) => d.id).sort())
-    expect(builtinComponents.find((d) => d.id === 'hdc1080')?.image).toBe(
-      `${import.meta.env.BASE_URL}components/hdc1080.png`,
-    )
+    for (const component of catalog) {
+      const loaded = builtinComponents.find((d) => d.id === component.id)!
+      for (const [face, loadedFace] of [
+        [component, loaded],
+        [component.back, loaded.back],
+      ] as const) {
+        if (face?.image) expect(loadedFace?.image).toBe(`${import.meta.env.BASE_URL}${face.image}`)
+      }
+    }
   })
 })
 

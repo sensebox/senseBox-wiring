@@ -1,7 +1,7 @@
 import { Download, Pencil, PlugZap, RotateCw, Trash2 } from 'lucide-react'
-import { kindColor, labelSizeOf, visibleSide } from '../../core/model'
+import { kindColor, kindLabel, labelSizeOf, visibleSide } from '../../core/model'
 import type { BoardSide, ComponentDef, Placed } from '../../core/model'
-import { moduleXbeeConnector } from '../../core/mounting'
+import { plugConnector } from '../../core/mounting'
 import { LabelSizeControl } from '../LabelSizeControl'
 
 export function ComponentProperties({
@@ -18,7 +18,7 @@ export function ComponentProperties({
 }: {
   placed: Placed
   def: ComponentDef
-  /** Whether this module is mounted in an XBee slot. */
+  /** Whether this component is plugged into a socket. */
   mounted: boolean
   isWired: (connectorId: string) => boolean
   onChange: (patch: Partial<Placed>) => void
@@ -28,6 +28,7 @@ export function ComponentProperties({
   onEdit: () => void
   onDelete: () => void
 }) {
+  const plug = plugConnector(def)
   return (
     <>
       <div className="selected-title">
@@ -40,14 +41,16 @@ export function ComponentProperties({
       </div>
       <div className="inspector-sep" />
 
-      {moduleXbeeConnector(def) && (
+      {plug && (
         <>
           <button className="outline-button wide" onClick={onToggleMount}>
             <PlugZap size={16} />
-            {mounted ? 'Detach from XBee slot' : 'Mount in XBee slot'}
+            {mounted ? 'Unplug' : `Plug into ${kindLabel(plug.kind)} socket`}
           </button>
           <p className="hint">
-            {mounted ? 'Mounted: moves and rotates with its MCU.' : 'Connect XBee ports to choose a specific MCU.'}
+            {mounted
+              ? 'Plugged in: moves and rotates with the board it is plugged into.'
+              : 'Or click its plug and then a specific socket to choose where it goes.'}
           </p>
         </>
       )}

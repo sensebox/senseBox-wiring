@@ -1,6 +1,6 @@
 /** Left sidebar: the component library with search, category filter and import. */
 import { useRef, useState } from 'react'
-import { Layers3, PlugZap, Plus, Search, Upload, X } from 'lucide-react'
+import { Layers3, PlugZap, Plus, Search, Trash2, Upload, X } from 'lucide-react'
 import { BoardArtwork } from '../canvas/BoardArtwork'
 import { COMPONENT_DRAG_TYPE } from '../canvas/Canvas'
 import { CATEGORIES, sizeOf } from '../core/model'
@@ -15,9 +15,13 @@ export function LibraryPanel(props: {
   onAdd: (defId: string) => void
   onCreateComponent: () => void
   onImportComponent: (file: File) => void
+  /** Explains what deleting a custom component affects, shown before confirming. */
+  deleteWarning: (def: ComponentDef) => string
+  onDeleteComponent: (defId: string) => void
 }) {
   const { search } = props
   const [category, setCategory] = useState('all')
+  const [deleting, setDeleting] = useState<string | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const visible = props.components.filter(
     (d) =>
@@ -95,7 +99,41 @@ export function LibraryPanel(props: {
 
       <div className="component-list">
         {visible.map((d) => (
-          <LibraryCard key={d.id} def={d} onAdd={() => props.onAdd(d.id)} />
+          <div className="library-item" key={d.id}>
+            <div className="library-item-row">
+              <LibraryCard def={d} onAdd={() => props.onAdd(d.id)} />
+              {d.custom && (
+                <button
+                  className="library-delete"
+                  title={`Delete ${d.name}`}
+                  aria-label={`Delete ${d.name}`}
+                  onClick={() => setDeleting(d.id)}
+                >
+                  <Trash2 size={16} />
+                </button>
+              )}
+            </div>
+            {deleting === d.id && (
+              <div className="library-delete-confirm" role="alertdialog" aria-label={`Delete ${d.name}?`}>
+                <strong>Delete “{d.name}” from this browser?</strong>
+                <span>{props.deleteWarning(d)}</span>
+                <div>
+                  <button
+                    className="danger-button"
+                    onClick={() => {
+                      props.onDeleteComponent(d.id)
+                      setDeleting(null)
+                    }}
+                  >
+                    Delete component
+                  </button>
+                  <button className="quiet-button" onClick={() => setDeleting(null)}>
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         ))}
         {!visible.length && <p className="empty-small">No components found.</p>}
       </div>

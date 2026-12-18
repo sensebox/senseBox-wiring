@@ -75,6 +75,7 @@ export function parseComponentFile(value: unknown): ComponentDef {
   check(isFinite(d.width) && isFinite(d.height))
   check(d.width > 0 && d.height > 0 && d.width <= MAX_SIZE_MM && d.height <= MAX_SIZE_MM)
   check(d.description === undefined || typeof d.description === 'string')
+  check(d.layer === undefined || d.layer === 'below')
 
   check(Array.isArray(d.connectors))
   const ids = new Set<string>()
@@ -90,6 +91,7 @@ export function parseComponentFile(value: unknown): ComponentDef {
     check(isFinite(c.x) && isFinite(c.y) && c.x >= 0 && c.x <= 1 && c.y >= 0 && c.y <= 1)
     check(c.standard === undefined || typeof c.standard === 'string')
     check(c.side === undefined || isOneOf(c.side, ['front', 'back']))
+    check(c.mount === undefined || typeof c.mount === 'boolean')
     check(c.side !== 'back' || isObject(d.back))
     ids.add(c.id)
   }

@@ -10,7 +10,7 @@ import { snapValue } from './core/annotations'
 import type { Annotation } from './core/annotations'
 import { builtinComponents } from './core/catalog'
 import { downloadComponent, importComponentFile, resolveImagePaths } from './core/componentFile'
-import { cableTopologyError, connectionError, portOccupied } from './core/connections'
+import { cableTopologyError, connectionError, connectorKinds, portOccupied } from './core/connections'
 import {
   activeDrawing,
   addDrawing,
@@ -24,9 +24,17 @@ import {
 } from './core/drawingLibrary'
 import type { DrawingLibrary } from './core/drawingLibrary'
 import { downloadBlob, safeFileName } from './core/files'
-import { compatible, resolveEndpoint, sameEndpoint, sizeOf, uid } from './core/model'
+import { compatible, resolveEndpoint, sameEndpoint, uid } from './core/model'
 import type { Cable, ComponentDef, Connector, Diagram, Endpoint, Placed, Point } from './core/model'
-import { findMount, findMounts, freeXbeeSlot, moduleXbeeConnector, mountedComponents } from './core/mounting'
+import {
+  findMount,
+  findMounts,
+  freeSocket,
+  isPlug,
+  mountedComponents,
+  plugConnector,
+  unplugOffset,
+} from './core/mounting'
 import { loadCustomComponents, loadLegacyProject, saveCustomComponents } from './core/storage'
 import { ComponentEditor } from './dialogs/ComponentEditor'
 import { DrawingLibraryDialog } from './dialogs/DrawingLibraryDialog'
@@ -84,6 +92,7 @@ export default function App() {
   const components = useMemo(() => mountedComponents(diagram, defsById), [diagram, defsById])
   const placedById = useMemo(() => new Map(components.map((p) => [p.id, p])), [components])
   const mounts = useMemo(() => findMounts(diagram, defsById), [diagram, defsById])
+  const kindOf = useMemo(() => connectorKinds(diagram.components, defsById), [diagram.components, defsById])
 
   const selectedComponent = selection?.kind === 'component' ? placedById.get(selection.id) : undefined
   const selectedDef = selectedComponent && defsById.get(selectedComponent.defId)
@@ -221,7 +230,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [componentEditor, showDrawings])
 
-  /** Add a component at `at`, or near the center of the view. Bee modules mount into a free slot. */
+  /** Add a component at `at`, or near the center of the view. Plugs go straight into a free socket. */
   const addComponent = (defId: string, at?: Point) => {
     const { view } = canvas
     const jitter = () => (Math.random() - 0.5) * 75
@@ -233,11 +242,11 @@ export default function App() {
       rotation: 0,
     }
     const def = defsById.get(defId)
-    const moduleConnector = def && moduleXbeeConnector(def)
+    const plug = def && plugConnector(def)
     commit((d) => {
-      const slot = moduleConnector && freeXbeeSlot(d, defsById, selectedComponent?.id)
-      const mount: Cable[] = slot
-        ? [{ id: uid(), from: slot, to: { componentId: placed.id, connectorId: moduleConnector.id } }]
+      const socket = plug && freeSocket(d, defsById, plug, selectedComponent?.id)
+      const mount: Cable[] = socket
+        ? [{ id: uid(), from: socket, to: { componentId: placed.id, connectorId: plug.id } }]
         : []
       return { ...d, components: [...d.components, placed], cables: [...d.cables, ...mount] }
     })
@@ -264,11 +273,14 @@ export default function App() {
     if (!source || !compatible(source.connector, c)) {
       return flash(`Incompatible connectors: ${source?.connector.kind ?? 'unknown'} ↔ ${c.kind}`)
     }
+    // Plugs (and XBee slots) only take a direct plug-in, never a cable.
+    const target = resolveEndpoint(endpoint, placedById, defsById)!
+    const involvesPlug = isPlug(source.def, source.connector) || isPlug(target.def, c) || c.kind === 'xbee'
     const candidate = { id: 'candidate', from: pending, to: endpoint }
-    if (c.kind === 'xbee' && !findMount(candidate, diagram.components, defsById)) {
-      return flash('Connect an XBee module (such as the BLE-Bee) to a controller’s XBee slot.')
+    if (involvesPlug && !findMount(candidate, diagram.components, defsById)) {
+      return flash('A plug goes directly into a free socket of the same type, e.g. a BLE-Bee into an XBee slot.')
     }
-    const error = connectionError(diagram.cables, pending, endpoint)
+    const error = connectionError(diagram.cables, pending, endpoint, kindOf)
     if (error) return flash(error)
 
     const cable = { id: uid(), from: pending, to: endpoint }
@@ -280,7 +292,7 @@ export default function App() {
   const changeSelectedComponent = (patch: Partial<Placed>) => {
     if (!selectedComponent) return
     if (selectedMount && ('x' in patch || 'y' in patch || 'rotation' in patch)) {
-      return flash('Detach the module to change its position or rotation.')
+      return flash('Unplug this component to change its position or rotation.')
     }
     if (patch.x !== undefined) patch.x = snapValue(patch.x, snapToGrid)
     if (patch.y !== undefined) patch.y = snapValue(patch.y, snapToGrid)
@@ -293,8 +305,8 @@ export default function App() {
   const toggleSelectedMount = () => {
     if (!selectedComponent || !selectedDef) return
     if (selectedMount) {
-      // Detach: place the module next to where it was mounted.
-      const offset = sizeOf(selectedDef).w + 25
+      // Unplug: place the component next to where it was plugged in.
+      const offset = unplugOffset(selectedDef)
       commit((d) => ({
         ...d,
         components: mountedComponents(d, defsById).map((p) =>
@@ -304,13 +316,13 @@ export default function App() {
       }))
       return
     }
-    const slot = freeXbeeSlot(diagram, defsById)
-    const moduleConnector = moduleXbeeConnector(selectedDef)
-    if (!slot || !moduleConnector) return flash('Add an MCU with a free XBee slot first.')
-    const to = { componentId: selectedComponent.id, connectorId: moduleConnector.id }
-    const error = connectionError(diagram.cables, slot, to)
+    const plug = plugConnector(selectedDef)
+    const socket = plug && freeSocket(diagram, defsById, plug)
+    if (!plug || !socket) return flash('Add a component with a free matching socket first.')
+    const to = { componentId: selectedComponent.id, connectorId: plug.id }
+    const error = connectionError(diagram.cables, socket, to, kindOf)
     if (error) return flash(error)
-    commit((d) => ({ ...d, cables: [...d.cables, { id: uid(), from: slot, to }] }))
+    commit((d) => ({ ...d, cables: [...d.cables, { id: uid(), from: socket, to }] }))
   }
 
   const addAnnotation = (kind: Annotation['kind']) => {
@@ -372,6 +384,47 @@ export default function App() {
     }
   }
 
+  const hasBuiltinVersion = (id: string) => builtinComponents.some((d) => d.id === id)
+
+  /** Other drawings that use a component; they are not changed when it is deleted. */
+  const otherDrawingsUsing = (id: string) =>
+    library.drawings.filter((d) => d.id !== library.activeId && d.diagram.components.some((p) => p.defId === id)).length
+
+  const deleteWarning = (def: ComponentDef) => {
+    if (hasBuiltinVersion(def.id)) return 'The built-in version of this component will be used again.'
+    const inCurrent = diagram.components.filter((p) => p.defId === def.id).length
+    const inOthers = otherDrawingsUsing(def.id)
+    const parts = []
+    if (inCurrent) parts.push(`${inCurrent} placed in this drawing will be removed (undo brings them back).`)
+    if (inOthers) {
+      parts.push(
+        `${inOthers} other drawing${inOthers === 1 ? '' : 's'} use${inOthers === 1 ? 's' : ''} it and will show it as missing until you import it again.`,
+      )
+    }
+    if (!parts.length) parts.push('It is not used in any drawing.')
+    return `${parts.join(' ')} Download it first to keep a copy.`
+  }
+
+  const deleteCustomComponent = (id: string) => {
+    const next = customDefs.filter((d) => d.id !== id)
+    saveCustomComponents(next)
+    setCustomDefs(next)
+    // Placed copies stay valid if a built-in component with the same ID takes over.
+    if (!hasBuiltinVersion(id)) {
+      const removed = new Set(diagram.components.filter((p) => p.defId === id).map((p) => p.id))
+      if (removed.size) {
+        commit((d) => ({
+          ...d,
+          components: mountedComponents(d, defsById).filter((p) => !removed.has(p.id)),
+          cables: d.cables.filter((c) => !removed.has(c.from.componentId) && !removed.has(c.to.componentId)),
+        }))
+        setSelection(null)
+        setPending(null)
+      }
+    }
+    flash('Component deleted.')
+  }
+
   const exportComponent = async (def: ComponentDef) => {
     try {
       await downloadComponent(def)
@@ -394,14 +447,14 @@ export default function App() {
       const parsed = JSON.parse(await file.text())
       const imported: Diagram = parsed.diagram ?? parsed
       if (!isDiagram(imported)) throw new Error()
-      const topologyError = cableTopologyError(imported.cables)
+      const incoming: ComponentDef[] = Array.isArray(parsed.customComponents)
+        ? parsed.customComponents.filter((x: ComponentDef) => x?.custom)
+        : []
+      const importDefs = new Map([...defsById, ...incoming.map((d) => [d.id, d] as const)])
+      const topologyError = cableTopologyError(imported.cables, connectorKinds(imported.components, importDefs))
       if (topologyError) return flash(`Cannot import: ${topologyError}`)
-      const incoming = parsed.customComponents
-      if (Array.isArray(incoming)) {
-        setCustomDefs((prev) => [
-          ...prev.filter((x) => !incoming.some((y: ComponentDef) => y.id === x.id)),
-          ...incoming.filter((x: ComponentDef) => x.custom),
-        ])
+      if (Array.isArray(parsed.customComponents)) {
+        setCustomDefs((prev) => [...prev.filter((x) => !incoming.some((y) => y.id === x.id)), ...incoming])
       }
       switchDrawing(addDrawing(currentLibrary(), imported))
     } catch {
@@ -476,6 +529,8 @@ export default function App() {
           onAdd={(id) => addComponent(id)}
           onCreateComponent={() => setComponentEditor('new')}
           onImportComponent={(file) => void importComponent(file)}
+          deleteWarning={deleteWarning}
+          onDeleteComponent={deleteCustomComponent}
         />
 
         <main className="canvas-section">

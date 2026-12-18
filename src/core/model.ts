@@ -10,7 +10,7 @@ export type Point = { x: number; y: number }
 // Component definitions (one per entry in src/catalog/*.component.json)
 // ---------------------------------------------------------------------------
 
-export type ConnectorKind = 'i2c' | 'digital' | 'analog' | 'gpio' | 'uart' | 'xbee' | 'power' | 'generic'
+export type ConnectorKind = 'i2c' | 'digital' | 'analog' | 'gpio' | 'uart' | 'usb' | 'xbee' | 'power' | 'generic'
 export type Direction = 'left' | 'right' | 'top' | 'bottom'
 export type BoardSide = 'front' | 'back'
 export type Category = 'controllers' | 'sensors' | 'displays' | 'other'
@@ -31,6 +31,11 @@ export type Connector = {
   standard?: string
   /** Board face the connector is on. Defaults to front. */
   side?: BoardSide
+  /**
+   * A plug: the component attaches directly onto a free connector of the same kind on another
+   * component (no cable is drawn). Example: the USB-C cable's plug. See core/mounting.ts.
+   */
+  mount?: boolean
 }
 
 /** Crop of the source image, in source-image pixels. */
@@ -62,6 +67,8 @@ export type ComponentDef = ComponentFace & {
   illustration: Illustration
   back?: ComponentFace
   description?: string
+  /** "below" draws the component behind all others, e.g. a cable whose plug goes under a board. */
+  layer?: 'below'
   /** True for components created in this browser (never set in the shared catalog). */
   custom?: boolean
 }
@@ -82,6 +89,7 @@ export const CONNECTOR_KINDS: { value: ConnectorKind; label: string; color: stri
   { value: 'gpio', label: 'Digital / Analog', color: '#b785ab' },
   { value: 'analog', label: 'Analog', color: '#ac75d2' },
   { value: 'uart', label: 'UART', color: '#54b58d' },
+  { value: 'usb', label: 'USB', color: '#5c6bc0' },
   { value: 'xbee', label: 'XBee slot', color: '#927253' },
   { value: 'power', label: 'Power', color: '#e46e73' },
   { value: 'generic', label: 'Generic', color: '#8293a4' },

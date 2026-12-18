@@ -100,6 +100,15 @@
         "y": 0.67,
         "direction": "left",
         "standard": "JST"
+      },
+      {
+        "id": "usb",
+        "label": "USB-C",
+        "kind": "usb",
+        "x": 0.05,
+        "y": 0.43,
+        "direction": "left",
+        "standard": "USB-C"
       }
     ]
   }

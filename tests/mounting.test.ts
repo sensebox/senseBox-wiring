@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
-import { compatible, connectorPosition } from '../src/core/model'
+import { compatible, connectorDirection, connectorPosition } from '../src/core/model'
 import type { Cable, ComponentDef, Diagram } from '../src/core/model'
-import { findMount, freeXbeeSlot, mountedComponents } from '../src/core/mounting'
+import { findMount, freeSocket, mountedComponents, plugConnector } from '../src/core/mounting'
 import { def, defs } from './helpers'
 
 const cable: Cable = {
@@ -84,11 +84,89 @@ test('any controller with an XBee slot can host any Bee module from the catalog'
 })
 
 test('free XBee slots prefer the given controller and skip occupied ones', () => {
+  const bee = plugConnector(def('ble-bee'))!
   const twoHosts: Diagram = {
     ...diagram,
     components: [...diagram.components, { id: 'second', defId: 'sensebox-mcu-s2', x: 0, y: 0, rotation: 0 }],
   }
-  expect(freeXbeeSlot(twoHosts, defs)).toEqual({ componentId: 'second', connectorId: 'xbee' })
-  expect(freeXbeeSlot({ ...twoHosts, cables: [] }, defs, 'second')?.componentId).toBe('second')
-  expect(freeXbeeSlot({ ...twoHosts, cables: [] }, defs)?.componentId).toBe('host')
+  expect(freeSocket(twoHosts, defs, bee)).toEqual({ componentId: 'second', connectorId: 'xbee' })
+  expect(freeSocket({ ...twoHosts, cables: [] }, defs, bee, 'second')?.componentId).toBe('second')
+  expect(freeSocket({ ...twoHosts, cables: [] }, defs, bee)?.componentId).toBe('host')
+})
+
+test('components with layer "below" are drawn first, mounted modules last', () => {
+  const d: Diagram = {
+    ...diagram,
+    components: [
+      ...diagram.components,
+      { id: 'usb', defId: 'usb-c-cable', x: 0, y: 0, rotation: 0 },
+      { id: 'sensor', defId: 'hdc1080', x: 0, y: 0, rotation: 0 },
+    ],
+  }
+  expect(mountedComponents(d, defs).map((p) => p.id)).toEqual(['usb', 'host', 'sensor', 'module'])
+})
+
+test('the USB-C cable plugs into the MCU-S2 USB socket and follows every rotation', () => {
+  const mcu = def('sensebox-mcu-s2')
+  const cable = def('usb-c-cable')
+  const socket = mcu.connectors.find((c) => c.id === 'usb')!
+  const plug = plugConnector(cable)!
+  expect(plug.kind).toBe('usb')
+  for (const rotation of [0, 90, 180, 270]) {
+    const d: Diagram = {
+      version: 1,
+      title: 'USB',
+      components: [
+        { id: 'mcu', defId: mcu.id, x: 400, y: 300, rotation },
+        { id: 'usb', defId: cable.id, x: 0, y: 0, rotation: 0 },
+      ],
+      cables: [
+        { id: 'c', from: { componentId: 'mcu', connectorId: 'usb' }, to: { componentId: 'usb', connectorId: plug.id } },
+      ],
+    }
+    const placed = mountedComponents(d, defs)
+    const usb = placed.find((p) => p.id === 'usb')!
+    const plugPoint = connectorPosition(usb, cable, plug)
+    const socketPoint = connectorPosition(d.components[0], mcu, socket)
+    expect(plugPoint.x).toBeCloseTo(socketPoint.x, 6)
+    expect(plugPoint.y).toBeCloseTo(socketPoint.y, 6)
+    // The plug points into the socket.
+    const into = connectorDirection(usb, plug)
+    const out = connectorDirection(d.components[0], socket)
+    expect(into.x).toBeCloseTo(-out.x, 6)
+    expect(into.y).toBeCloseTo(-out.y, 6)
+    // Drawn behind the MCU.
+    expect(placed[0].id).toBe('usb')
+  }
+})
+
+test('plugs only mount into sockets of the same kind, never into other plugs', () => {
+  const plug = plugConnector(def('usb-c-cable'))!
+  const components = [
+    { id: 'a', defId: 'usb-c-cable', x: 0, y: 0, rotation: 0 },
+    { id: 'b', defId: 'usb-c-cable', x: 0, y: 0, rotation: 0 },
+    { id: 'mcu', defId: 'sensebox-mcu-s2', x: 0, y: 0, rotation: 0 },
+  ]
+  const between = (from: Cable['from'], to: Cable['to']): Cable => ({ id: 'x', from, to })
+  expect(
+    findMount(
+      between({ componentId: 'a', connectorId: plug.id }, { componentId: 'b', connectorId: plug.id }),
+      components,
+      defs,
+    ),
+  ).toBeNull()
+  expect(
+    findMount(
+      between({ componentId: 'mcu', connectorId: 'power' }, { componentId: 'a', connectorId: plug.id }),
+      components,
+      defs,
+    ),
+  ).toBeNull()
+  expect(
+    findMount(
+      between({ componentId: 'mcu', connectorId: 'usb' }, { componentId: 'a', connectorId: plug.id }),
+      components,
+      defs,
+    ),
+  ).not.toBeNull()
 })

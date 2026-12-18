@@ -14,6 +14,7 @@ import {
   connectorPosition,
   kindColor,
   resolveEndpoint,
+  sameEndpoint,
   visibleSide,
 } from '../core/model'
 import type { ComponentDef, Connector, Diagram, Endpoint, Placed, Point } from '../core/model'
@@ -101,7 +102,7 @@ export function Canvas(props: Props) {
     e.stopPropagation()
     props.onSelect({ kind: 'component', id: p.id })
     if (mounts.some((m) => m.module.componentId === p.id)) {
-      props.flash('Mounted in the XBee slot. Move the MCU or detach this module first.')
+      props.flash('This component is plugged in. Move the board it is plugged into, or unplug it first.')
       return
     }
     drag.current = {
@@ -271,6 +272,7 @@ export function Canvas(props: Props) {
           components={components}
           defs={defs}
           diagram={diagram}
+          mounts={mounts}
           showColors={props.showPorts || pending !== null}
           onPortClick={props.onPortClick}
         />
@@ -326,20 +328,22 @@ export function Canvas(props: Props) {
 }
 
 /**
- * Clickable connector dots. Only ports on the visible face are shown; occupied XBee slots are
- * hidden because the module is mounted there. Port colors are shown on request or while a
+ * Clickable connector dots. Only ports on the visible face are shown; plugs and sockets that are
+ * plugged together are hidden. Port colors are shown on request or while a
  * cable is being created.
  */
 function PortTargets({
   components,
   defs,
   diagram,
+  mounts,
   showColors,
   onPortClick,
 }: {
   components: Placed[]
   defs: Map<string, ComponentDef>
   diagram: Diagram
+  mounts: Mount[]
   showColors: boolean
   onPortClick: (placed: Placed, connector: Connector) => void
 }) {
@@ -350,7 +354,9 @@ function PortTargets({
         if (!def) return []
         return def.connectors.flatMap((c) => {
           const occupied = portOccupied(diagram.cables, { componentId: p.id, connectorId: c.id })
-          if ((c.side ?? 'front') !== visibleSide(p, def) || (c.kind === 'xbee' && occupied)) return []
+          const endpoint = { componentId: p.id, connectorId: c.id }
+          const plugged = mounts.some((m) => sameEndpoint(m.host, endpoint) || sameEndpoint(m.module, endpoint))
+          if ((c.side ?? 'front') !== visibleSide(p, def) || plugged) return []
           const point = connectorPosition(p, def, c)
           const title = `${def.name} · ${c.label}${c.kind === 'gpio' ? ' · Digital / Analog' : ''}${occupied ? ' · Already wired' : ''}`
           return (

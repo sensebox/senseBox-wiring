@@ -73,7 +73,7 @@
       {
         "id": "usb",
         "label": "USB charging / programming",
-        "kind": "generic",
+        "kind": "usb",
         "x": 0.53,
         "y": 0.96,
         "direction": "bottom",

@@ -1,0 +1,64 @@
+{
+  "format": "sensebox-component",
+  "version": 1,
+  "component": {
+    "id": "batterie-board",
+    "name": "Batterie-Board",
+    "category": "other",
+    "width": 100,
+    "height": 30,
+    "image": "components/batterie-board.png",
+    "imageFrame": {
+      "width": 1080,
+      "height": 1080,
+      "x": 36.26635040452811,
+      "y": 384.46018893951964,
+      "cropWidth": 1026.8414844393637,
+      "cropHeight": 331.3017055653904
+    },
+    "color": "#438343",
+    "illustration": "custom",
+    "connectors": [
+      {
+        "id": "3a4d1593-5e9c-4e0e-98d5-a7a8e91d632d",
+        "label": "Batterie",
+        "kind": "power",
+        "side": "front",
+        "standard": "JST",
+        "x": 0.98,
+        "y": 0.66,
+        "direction": "right"
+      },
+      {
+        "id": "52d45dca-8d44-406f-b10b-045f5515d309",
+        "label": "I2C Batterie-Connector",
+        "kind": "i2c",
+        "side": "front",
+        "standard": "JST / Qwiic",
+        "x": 0.195,
+        "y": 0.92,
+        "direction": "bottom"
+      },
+      {
+        "id": "a496e091-1bb3-496c-a993-c19be27b9405",
+        "label": "USB-C (Ladeport)",
+        "kind": "generic",
+        "side": "front",
+        "standard": "USB-C",
+        "x": 0.7609999999999999,
+        "y": 0.98,
+        "direction": "bottom"
+      },
+      {
+        "id": "9ec1af19-dc44-4513-ade4-56c220f8903f",
+        "label": "5V Out",
+        "kind": "power",
+        "side": "front",
+        "standard": "JST",
+        "x": 0.98,
+        "y": 0.305,
+        "direction": "right"
+      }
+    ]
+  }
+}

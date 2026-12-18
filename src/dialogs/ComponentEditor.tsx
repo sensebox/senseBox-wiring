@@ -73,6 +73,7 @@ export function ComponentEditor({
 
   const [name, setName] = useState(initial?.name ?? 'My sensor')
   const [category, setCategory] = useState<ComponentDef['category']>(initial?.category ?? 'sensors')
+  const [drawBelow, setDrawBelow] = useState(initial?.layer === 'below')
   const [width, setWidth] = useState(initial?.width ?? 25)
   const [height, setHeight] = useState(initial?.height ?? 25)
 
@@ -339,6 +340,7 @@ export function ComponentEditor({
       custom: true,
       color: initial?.color ?? '#438343',
       illustration: 'custom',
+      layer: drawBelow ? 'below' : undefined,
       connectors: ports.map((p) => ({ ...p, label: p.label.trim() })),
     }
   }
@@ -646,6 +648,10 @@ export function ComponentEditor({
           <p className="hint">
             Dimensions apply to the selected board area. Connector positions are relative to that area.
           </p>
+          <label className="annotation-option">
+            <input type="checkbox" checked={drawBelow} onChange={(e) => setDrawBelow(e.target.checked)} /> Draw behind
+            other components (e.g. cables that plug under a board)
+          </label>
 
           <h3>{side === 'front' ? 'Front' : 'Back'} connectors</h3>
           <button
@@ -906,6 +912,14 @@ function ConnectorFields({
             </option>
           ))}
         </select>
+      </label>
+      <label className="annotation-option">
+        <input
+          type="checkbox"
+          checked={port.mount === true}
+          onChange={(e) => onChange({ mount: e.target.checked || undefined })}
+        />{' '}
+        Plug: attaches directly to a matching socket (no cable). Direction points into the socket.
       </label>
       <div className="prop-grid">
         {(['x', 'y'] as const).map((axis) => (
