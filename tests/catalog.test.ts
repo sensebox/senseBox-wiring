@@ -49,7 +49,9 @@ describe('shared catalog', () => {
 
   test('the app loads the same catalog, with image paths under the base URL', () => {
     expect(builtinComponents.map((d) => d.id).sort()).toEqual(catalog.map((d) => d.id).sort())
-    expect(builtinComponents.find((d) => d.id === 'hdc1080')?.image).toBe('/components/hdc1080.png')
+    expect(builtinComponents.find((d) => d.id === 'hdc1080')?.image).toBe(
+      `${import.meta.env.BASE_URL}components/hdc1080.png`,
+    )
   })
 })
 
