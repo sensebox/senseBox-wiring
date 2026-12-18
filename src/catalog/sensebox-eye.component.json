@@ -9,7 +9,7 @@
     "height": 60,
     "color": "#438343",
     "illustration": "mcu",
-    "image": "components/eye_front.png",
+    "image": "components/sensebox-eye.png",
     "imageFrame": {
       "width": 4000,
       "height": 4000,
@@ -19,7 +19,7 @@
       "cropHeight": 3880
     },
     "back": {
-      "image": "components/eye_back.png",
+      "image": "components/sensebox-eye-back.png",
       "imageFrame": {
         "width": 4000,
         "height": 4000,
@@ -81,6 +81,6 @@
         "standard": "USB-C"
       }
     ],
-    "description": "senseBox eye, 30 \u00d7 60 mm. Front and back renderings with connector positions aligned to the visible sockets."
+    "description": "senseBox eye, 30 × 60 mm. Front and back renderings with connector positions aligned to the visible sockets."
   }
 }

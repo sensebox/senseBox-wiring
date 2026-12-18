@@ -9,7 +9,7 @@
     "height": 25,
     "color": "#438343",
     "illustration": "sensor",
-    "image": "components/ToF-LensCover_top.png",
+    "image": "components/vl53l8cx.png",
     "imageFrame": {
       "width": 4000,
       "height": 4000,

@@ -9,7 +9,7 @@
     "height": 25,
     "color": "#438343",
     "illustration": "sensor",
-    "image": "components/hdc1080_top.png",
+    "image": "components/hdc1080.png",
     "imageFrame": {
       "width": 2000,
       "height": 2000,

@@ -5,11 +5,11 @@
     "id": "ble-bee",
     "name": "BLE-Bee (XBee module)",
     "category": "other",
-    "width": 23,
+    "width": 22.8,
     "height": 23.77,
     "color": "#28692b",
     "illustration": "custom",
-    "image": "components/BLE-Bee.png",
+    "image": "components/ble-bee.png",
     "imageFrame": {
       "width": 1080,
       "height": 1080,
