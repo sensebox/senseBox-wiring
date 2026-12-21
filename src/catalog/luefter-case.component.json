@@ -22,7 +22,7 @@
       {
         "id": "9cda53a8-f818-4f5a-9a26-b703a77fe591",
         "label": "Power (GPIO)",
-        "kind": "power",
+        "kind": "digital",
         "side": "front",
         "standard": "JST / Qwiic",
         "x": 0.83,
