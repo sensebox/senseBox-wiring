@@ -124,6 +124,9 @@ export type Placed = {
   rotation: number
   label?: string
   labelSize?: number
+  /** Caption moved by the user, in canvas units from its default spot below the board (screen directions). */
+  labelOffset?: Point
+  labelHidden?: boolean
   side?: BoardSide
 }
 

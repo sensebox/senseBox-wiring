@@ -2,7 +2,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { componentFace, labelSizeOf, sizeOf, visibleSide } from '../core/model'
-import type { ComponentDef, Placed } from '../core/model'
+import type { ComponentDef, Placed, Point } from '../core/model'
 import { BoardArtwork } from './BoardArtwork'
 
 export function ComponentShape({
@@ -10,11 +10,14 @@ export function ComponentShape({
   def,
   selected,
   onPointerDown,
+  onLabelPointerDown,
 }: {
   placed: Placed
   def: ComponentDef
   selected: boolean
   onPointerDown: (e: PointerEvent<SVGGElement>) => void
+  /** Dragging the caption moves only the caption. */
+  onLabelPointerDown: (e: PointerEvent<SVGGElement>) => void
 }) {
   const { w, h } = sizeOf(def)
   const fontSize = labelSizeOf(p)
@@ -41,22 +44,38 @@ export function ComponentShape({
         />
       )}
       <BoardArtwork def={componentFace(def, visibleSide(p, def))} />
-      <BoardLabel label={p.label ?? def.name} y={h / 2 + 12 + fontSize / 2} rotation={p.rotation} fontSize={fontSize} />
+      {!p.labelHidden && (
+        <BoardLabel
+          label={p.label ?? def.name}
+          y={h / 2 + 12 + fontSize / 2}
+          rotation={p.rotation}
+          offset={p.labelOffset}
+          fontSize={fontSize}
+          onPointerDown={onLabelPointerDown}
+        />
+      )}
     </g>
   )
 }
 
-/** Caption below the board with a white background fitted to the text. Always upright. */
+/**
+ * Caption with a white background fitted to the text. Always upright. By default it sits below
+ * the board; `offset` moves it in screen directions (applied after undoing the board rotation).
+ */
 function BoardLabel({
   label,
   y,
   rotation,
+  offset,
   fontSize,
+  onPointerDown,
 }: {
   label: string
   y: number
   rotation: number
+  offset?: Point
   fontSize: number
+  onPointerDown: (e: PointerEvent<SVGGElement>) => void
 }) {
   const textRef = useRef<SVGTextElement>(null)
   const [width, setWidth] = useState(Math.max(20, label.length * fontSize * 0.62))
@@ -75,7 +94,11 @@ function BoardLabel({
   }, [label, fontSize])
 
   return (
-    <g className="board-label" transform={`translate(0 ${y}) rotate(${-rotation})`}>
+    <g
+      className="board-label"
+      transform={`translate(0 ${y}) rotate(${-rotation}) translate(${offset?.x ?? 0} ${offset?.y ?? 0})`}
+      onPointerDown={onPointerDown}
+    >
       <rect
         x={-width / 2 - 9}
         y={-(fontSize + 12) / 2}

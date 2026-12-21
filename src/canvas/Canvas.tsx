@@ -35,7 +35,7 @@ export const COMPONENT_DRAG_TYPE = 'application/sensebox-component'
 type Drag =
   | { kind: 'pan'; start: Point; originalView: CanvasView['view'] }
   | {
-      kind: 'component' | 'annotation'
+      kind: 'component' | 'annotation' | 'label'
       id: string
       start: Point
       original: Point
@@ -116,6 +116,23 @@ export function Canvas(props: Props) {
     capture(e)
   }
 
+  /** Drag a component's caption; works for plugged-in components too. */
+  const startLabelDrag = (e: PointerEvent<SVGGElement>, p: Placed) => {
+    if (e.button !== 0) return
+    e.preventDefault()
+    e.stopPropagation()
+    props.onSelect({ kind: 'component', id: p.id })
+    drag.current = {
+      kind: 'label',
+      id: p.id,
+      start: { x: e.clientX, y: e.clientY },
+      original: p.labelOffset ?? { x: 0, y: 0 },
+      before: structuredClone(history.diagramRef.current),
+      changed: false,
+    }
+    capture(e)
+  }
+
   const startAnnotationDrag = (e: PointerEvent<SVGElement>, a: Annotation, handle?: ArrowHandle) => {
     if (e.button !== 0) return
     e.preventDefault()
@@ -153,6 +170,12 @@ export function Canvas(props: Props) {
       history.setDiagram((prev) => ({
         ...prev,
         components: prev.components.map((p) => (p.id === d.id ? { ...p, x, y } : p)),
+      }))
+    } else if (d.kind === 'label') {
+      const labelOffset = { x: Math.round(d.original.x + dx), y: Math.round(d.original.y + dy) }
+      history.setDiagram((prev) => ({
+        ...prev,
+        components: prev.components.map((p) => (p.id === d.id ? { ...p, labelOffset } : p)),
       }))
     } else {
       const original = d.before.annotations?.find((a) => a.id === d.id)
@@ -232,6 +255,7 @@ export function Canvas(props: Props) {
               def={def}
               selected={isSelected('component', p.id)}
               onPointerDown={(e) => startComponentDrag(e, p)}
+              onLabelPointerDown={(e) => startLabelDrag(e, p)}
             />
           )
         })}

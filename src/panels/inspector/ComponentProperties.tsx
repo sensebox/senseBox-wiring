@@ -1,4 +1,4 @@
-import { Download, Pencil, PlugZap, RotateCw, Trash2 } from 'lucide-react'
+import { Download, Pencil, PlugZap, RotateCcw, RotateCw, Trash2 } from 'lucide-react'
 import { kindColor, kindLabel, labelSizeOf, visibleSide } from '../../core/model'
 import type { BoardSide, ComponentDef, Placed } from '../../core/model'
 import { plugConnector } from '../../core/mounting'
@@ -59,7 +59,29 @@ export function ComponentProperties({
         Display label
         <input value={placed.label ?? def.name} onChange={(e) => onChange({ label: e.target.value })} />
       </label>
-      <LabelSizeControl key={placed.id} size={labelSizeOf(placed)} onChange={(labelSize) => onChange({ labelSize })} />
+      <label className="annotation-option">
+        <input
+          type="checkbox"
+          checked={!placed.labelHidden}
+          onChange={(e) => onChange({ labelHidden: e.target.checked ? undefined : true })}
+        />{' '}
+        Show label
+      </label>
+      {!placed.labelHidden && (
+        <>
+          <LabelSizeControl
+            key={placed.id}
+            size={labelSizeOf(placed)}
+            onChange={(labelSize) => onChange({ labelSize })}
+          />
+          <p className="hint">Drag the label on the canvas to move it.</p>
+          {placed.labelOffset && (
+            <button className="quiet-button wide" onClick={() => onChange({ labelOffset: undefined })}>
+              <RotateCcw size={15} /> Reset label position
+            </button>
+          )}
+        </>
+      )}
 
       <details className="property-details">
         <summary>Position &amp; dimensions</summary>
