@@ -139,6 +139,7 @@ Then run `npm test`. The catalog tests check the format, that the file name matc
 - Click two compatible ports to draw a cable. Each port takes one cable. I²C cables must not form a loop (the bus is a daisy chain); other cables, such as power next to Qwiic, may run in parallel. Port colors (toggle **Ports**) show the signal type; the **Color legend** explains them.
 - Cables are drawn as individual wires (black/red/green/yellow; black/red for power). Select a cable to change wire count, colors, order, or make it straight.
 - Plugs (BLE-Bee, USB-C cable) attach directly to their socket and move with the board.
+- Component labels: drag a label on the canvas to move it; hide it, resize it or reset its position in Properties.
 - Text and arrow annotations, optional grid snapping.
 - Undo/redo, Delete/Backspace, Escape to cancel.
 - **My drawings**: several drawings saved in this browser; the last one reopens on reload.

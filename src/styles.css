@@ -2575,3 +2575,8 @@ body,
   gap: 6px;
   flex-wrap: wrap;
 }
+
+/* Component captions can be dragged on their own. */
+.board-label {
+  cursor: grab;
+}
